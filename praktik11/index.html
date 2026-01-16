@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Marketplace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <h1 class="title">Mini Marketplace</h1>
+
+  <p class="cart-info">
+  🛒 Total Item di Keranjang: {{ total_item }} <br/>
+  Total Belanja : Rp {{ total_belanja }}
+</p>
+
+  <div class="grid">
+    <product-card
+      v-for="item in products"
+      :key="item.id"
+      :product="item"
+      @add-to-cart="addToCart"
+    ></product-card>
+  </div>
+
+  <h3 class="grid">Keranjang Saya</h3>
+  <div class="grid">
+    <cart-card
+        v-for="item in cart"
+        :key="item.id"
+        :cart="item"
+        @remove-from-cart="removeFromCart"
+    ></cart-card>
+  </div>
+</div>
+
+<script src="vuejs/vue.global.js"></script>
+<script>
+const ProductCard = {
+  props: ['product'],
+  template: `
+    <div class="card">
+      <h3>{{ product.name }}</h3>
+      <p class="price">Rp {{ product.price }}</p>
+      <button @click="add">Tambah ke Keranjang</button>
+    </div>
+  `,
+  methods: {
+    add() {
+      this.$emit('add-to-cart', this.product);
+    }
+  }
+};
+
+const CartCard = {
+  props: ['cart'],
+  template: `
+    <div class="card">
+      <h3>{{ cart.name }}</h3>
+      <p>Harga: Rp {{ cart.price }}</p>
+      <p>Jumlah: {{ cart.qty }}</p>
+      <p>Subtotal: Rp {{ cart.price * cart.qty }}</p>
+      <button @click="remove">Hapus</button>
+    </div>
+  `,
+  methods: {
+    remove() {
+      this.$emit('remove-from-cart', this.cart.id);
+    }
+  }
+};
+
+
+Vue.createApp({
+  data() {
+    return {
+      products: [
+        { id: 1, name: 'Laptop', price: 7500000 },
+        { id: 2, name: 'Mouse', price: 150000 },
+        { id: 3, name: 'Keyboard', price: 300000 }
+      ],
+      cart: []
+    }
+  },
+
+  computed: {
+    total_belanja() {
+      return this.cart.reduce(
+        (total, item) => total + item.price * item.qty,
+        0
+      );
+    },
+    total_item() {
+      return this.cart.reduce(
+        (total, item) => total + item.qty,
+        0
+      );
+    }
+  },
+
+  methods: {
+    addToCart(product) {
+      const found = this.cart.find(item => item.id === product.id);
+
+      if (found) {
+        found.qty++;
+      } else {
+        this.cart.push({
+          ...product,
+          qty: 1
+        });
+      }
+    },
+
+    removeFromCart(id) {
+      const index = this.cart.findIndex(item => item.id === id);
+
+      if (this.cart[index].qty > 1) {
+        this.cart[index].qty--;
+      } else {
+        this.cart.splice(index, 1);
+      }
+    }
+  }
+})
+
+.component('product-card', ProductCard)
+.component('cart-card', CartCard)
+.mount('#app');
+</script>
+
+</body>
+</html>
